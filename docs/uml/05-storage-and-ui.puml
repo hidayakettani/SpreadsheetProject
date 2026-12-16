@@ -1,0 +1,77 @@
+@startuml StorageAndUI
+title 5. File Storage and User Interface
+
+package com.spreadsheet.storage {
+    interface SpreadsheetStorage {
+        + save(spreadsheet: Spreadsheet, filePath: Path): void
+        + load(filePath: Path): Spreadsheet
+        + loadInto(target: Spreadsheet, filePath: Path): void
+    }
+
+    class S2VSpreadsheetStorage {
+        + save(spreadsheet: Spreadsheet, filePath: Path): void
+        + load(filePath: Path): Spreadsheet
+        + loadInto(target: Spreadsheet, filePath: Path): void
+    }
+}
+
+package com.spreadsheet.ui.console {
+    class ConsoleApplication {
+        + {static} main(args: String[]): void
+    }
+
+    class ConsoleUI {
+        - spreadsheet: Spreadsheet
+        - storage: SpreadsheetStorage
+        - tableFormatter: SpreadsheetTableFormatter
+        - input: BufferedReader
+        - output: PrintStream
+        + run(): void
+    }
+
+    class SpreadsheetTableFormatter {
+        + format(spreadsheet: Spreadsheet): String
+    }
+}
+
+package com.spreadsheet.ui.swing {
+    class SwingApplication {
+        + {static} main(args: String[]): void
+    }
+
+    class SwingSpreadsheetFrame {
+        - spreadsheet: Spreadsheet
+        - storage: SpreadsheetStorage
+        - tableModel: SpreadsheetTableModel
+        - gridTable: JTable
+        - formulaField: JTextField
+    }
+
+    class SpreadsheetTableModel {
+        - spreadsheet: Spreadsheet
+        + getValueAt(row: int, col: int): Object
+        + setValueAt(value: Object, row: int, col: int): void
+        + getOriginalContentAt(row: int, col: int): String
+    }
+}
+
+package com.spreadsheet.model {
+    class Spreadsheet
+}
+
+SpreadsheetStorage <|.. S2VSpreadsheetStorage
+S2VSpreadsheetStorage ..> Spreadsheet : reads / populates
+
+ConsoleApplication ..> ConsoleUI : launches
+ConsoleUI --> Spreadsheet : commands
+ConsoleUI --> SpreadsheetStorage : load / save
+ConsoleUI *-- SpreadsheetTableFormatter
+SpreadsheetTableFormatter ..> Spreadsheet : formats
+
+SwingApplication ..> SwingSpreadsheetFrame : launches
+SwingSpreadsheetFrame --> Spreadsheet : edits
+SwingSpreadsheetFrame --> SpreadsheetStorage : load / save
+SwingSpreadsheetFrame *-- SpreadsheetTableModel
+SpreadsheetTableModel --> Spreadsheet : adapts
+
+@enduml

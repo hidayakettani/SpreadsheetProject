@@ -1,0 +1,74 @@
+@startuml FunctionsAndRanges
+title 4. Functions and Ranges
+
+package com.spreadsheet.formula.function {
+    interface FunctionOperation {
+        + apply(arguments: List<Double>): double
+    }
+
+    class SumFunction {
+        + apply(arguments: List<Double>): double
+    }
+
+    class MinFunction {
+        + apply(arguments: List<Double>): double
+    }
+
+    class MaxFunction {
+        + apply(arguments: List<Double>): double
+    }
+
+    class AverageFunction {
+        + apply(arguments: List<Double>): double
+    }
+
+    class FunctionRegistry {
+        - operations: Map<String, FunctionOperation>
+        + {static} createDefault(): FunctionRegistry
+        + register(name: String, operation: FunctionOperation): void
+        + supports(name: String): boolean
+        + get(name: String): FunctionOperation
+    }
+}
+
+package com.spreadsheet.formula.ast {
+    interface ExpressionNode {
+        + evaluate(context: EvaluationContext): double
+        + evaluateAsArguments(context: EvaluationContext): List<Double>
+    }
+
+    class FunctionNode {
+        - functionName: String
+        - operation: FunctionOperation
+        - arguments: List<ExpressionNode>
+        + evaluate(context: EvaluationContext): double
+    }
+
+    class RangeNode {
+        - range: CellRange
+        + evaluate(context: EvaluationContext): double
+        + evaluateAsArguments(context: EvaluationContext): List<Double>
+    }
+}
+
+package com.spreadsheet.model {
+    class CellRange {
+        - start: CellCoordinate
+        - end: CellCoordinate
+        + getCoordinates(): List<CellCoordinate>
+    }
+}
+
+FunctionOperation <|.. SumFunction
+FunctionOperation <|.. MinFunction
+FunctionOperation <|.. MaxFunction
+FunctionOperation <|.. AverageFunction
+
+FunctionRegistry o-- "0..*" FunctionOperation : Map<String, FunctionOperation>
+ExpressionNode <|.. FunctionNode
+ExpressionNode <|.. RangeNode
+FunctionNode --> FunctionOperation : delegates to
+FunctionNode o-- "1..*" ExpressionNode : arguments
+RangeNode --> CellRange : wraps
+
+@enduml

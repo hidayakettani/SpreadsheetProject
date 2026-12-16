@@ -1,0 +1,122 @@
+@startuml FormulaParserAndAST
+title 2. Formula Parser and Expression Tree
+
+package com.spreadsheet.formula {
+    enum TokenType {
+        NUMBER
+        CELL_REF
+        RANGE
+        FUNCTION
+        BINARY_OP
+        UNARY_MINUS
+        LEFT_PAREN
+        RIGHT_PAREN
+        ARG_SEPARATOR
+    }
+
+    class Token <<final>> {
+        - type: TokenType
+        - lexeme: String
+        - position: int
+    }
+
+    class RpnToken <<final>> {
+        - token: Token
+        - argumentCount: int
+    }
+
+    class FormulaTokenizer {
+        + tokenize(expression: String): List<Token>
+    }
+
+    class ShuntingYardConverter {
+        + toRpn(tokens: List<Token>): List<RpnToken>
+    }
+
+    class ExpressionTreeBuilder {
+        - functionRegistry: FunctionRegistry
+        + build(rpnTokens: List<RpnToken>): ExpressionNode
+    }
+
+    class FormulaParser {
+        - tokenizer: FormulaTokenizer
+        - shuntingYard: ShuntingYardConverter
+        - treeBuilder: ExpressionTreeBuilder
+        + parse(formula: String): ExpressionNode
+    }
+
+    interface EvaluationContext {
+        + resolveCellValue(coordinate: CellCoordinate): double
+        + resolveRangeValues(range: CellRange): List<Double>
+    }
+}
+
+package com.spreadsheet.formula.ast {
+    interface ExpressionNode {
+        + evaluate(context: EvaluationContext): double
+        + evaluateAsArguments(context: EvaluationContext): List<Double>
+        + isScalar(): boolean
+        + collectDependencies(dependencies: Set<CellCoordinate>): void
+    }
+
+    enum BinaryOperator {
+        ADD
+        SUBTRACT
+        MULTIPLY
+        DIVIDE
+        + apply(left: double, right: double): double
+        + getPrecedence(): int
+    }
+
+    class NumberNode {
+        - value: double
+    }
+
+    class CellReferenceNode {
+        - coordinate: CellCoordinate
+    }
+
+    class RangeNode {
+        - range: CellRange
+    }
+
+    class UnaryMinusNode {
+        - operand: ExpressionNode
+    }
+
+    class BinaryOperatorNode {
+        - operator: BinaryOperator
+        - left: ExpressionNode
+        - right: ExpressionNode
+    }
+
+    class FunctionNode {
+        - functionName: String
+        - operation: FunctionOperation
+        - arguments: List<ExpressionNode>
+    }
+}
+
+FormulaParser *-- FormulaTokenizer
+FormulaParser *-- ShuntingYardConverter
+FormulaParser *-- ExpressionTreeBuilder
+FormulaTokenizer ..> Token : produces
+Token --> TokenType
+ShuntingYardConverter ..> RpnToken : produces
+RpnToken *-- Token
+ExpressionTreeBuilder ..> ExpressionNode : builds
+
+ExpressionNode <|.. NumberNode
+ExpressionNode <|.. CellReferenceNode
+ExpressionNode <|.. RangeNode
+ExpressionNode <|.. UnaryMinusNode
+ExpressionNode <|.. BinaryOperatorNode
+ExpressionNode <|.. FunctionNode
+
+UnaryMinusNode o-- ExpressionNode : operand
+BinaryOperatorNode o-- ExpressionNode : left / right
+BinaryOperatorNode --> BinaryOperator
+FunctionNode o-- "1..*" ExpressionNode : arguments
+ExpressionNode ..> EvaluationContext : evaluates with
+
+@enduml

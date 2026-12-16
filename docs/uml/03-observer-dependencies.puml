@@ -1,0 +1,74 @@
+@startuml ObserverAndDependencies
+title 3. Observer Pattern and Dependency Management
+
+package com.spreadsheet.dependency {
+    interface CellSubject {
+        + getCoordinate(): CellCoordinate
+        + addObserver(observer: CellObserver): void
+        + removeObserver(observer: CellObserver): void
+        + notifyObservers(collector: InvalidationCollector): void
+    }
+
+    interface CellObserver {
+        + onDependencyInvalidated(subject: CellSubject, collector: InvalidationCollector): void
+    }
+
+    class InvalidationCollector {
+        - affectedCells: Set<Cell>
+        + markAffected(cell: Cell): boolean
+        + getAffectedCells(): Set<Cell>
+    }
+
+    class DependencyGraphAnalyzer {
+        + validateNoCycles(target: CellCoordinate, candidateDeps: Set<CellCoordinate>, lookup: DependencyLookup): void
+        + validateAllAcyclic(coordinates: Collection<CellCoordinate>, lookup: DependencyLookup): void
+        + topologicalSortAffected(affectedCells: Set<Cell>, lookup: DependencyLookup): List<Cell>
+    }
+
+    interface DependencyLookup <<functional>> {
+        + dependenciesOf(coordinate: CellCoordinate): Set<CellCoordinate>
+    }
+}
+
+package com.spreadsheet.model {
+    class Cell {
+        - coordinate: CellCoordinate
+        - observers: Set<CellObserver>
+        - content: Content
+        + addObserver(observer: CellObserver): void
+        + removeObserver(observer: CellObserver): void
+        + notifyObservers(collector: InvalidationCollector): void
+        + getObserverCount(): int
+    }
+
+    class FormulaContent {
+        - owner: Cell
+        - observedSubjects: List<CellSubject>
+        - cachedValue: double
+        - cacheValid: boolean
+        - evaluationCount: int
+        + attach(owner: Cell, spreadsheet: Spreadsheet): void
+        + detach(): void
+        + invalidate(): void
+        + evaluate(): void
+        + onDependencyInvalidated(subject: CellSubject, collector: InvalidationCollector): void
+    }
+
+    class Spreadsheet {
+        - dependencyAnalyzer: DependencyGraphAnalyzer
+        + setCellContent(coordinate: CellCoordinate, newContent: Content): void
+        - recalculateInOrder(affectedCells: Set<Cell>): void
+    }
+}
+
+CellSubject <|.. Cell
+CellObserver <|.. FormulaContent
+CellSubject o--> "0..*" CellObserver : notifies
+FormulaContent --> "0..*" CellSubject : subscribes to
+FormulaContent --> Cell : owner
+
+Spreadsheet --> DependencyGraphAnalyzer : validates cycles & sorts
+Spreadsheet ..> InvalidationCollector : collects invalidated cells
+DependencyGraphAnalyzer +-- DependencyLookup
+
+@enduml

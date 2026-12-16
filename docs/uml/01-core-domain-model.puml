@@ -1,0 +1,111 @@
+@startuml CoreDomainModel
+title 1. Core Domain Model
+
+package com.spreadsheet.model {
+    interface Content {
+        + getRawContent(): String
+        + getNumericValue(): double
+        + getDisplayValue(): String
+        + getDependencies(): Set<CellCoordinate>
+        + attach(owner: Cell, spreadsheet: Spreadsheet): void
+        + detach(): void
+        + invalidate(): void
+        + evaluate(): void
+        + isEmpty(): boolean
+        + getEvaluationError(): Optional<String>
+    }
+
+    class TextContent {
+        - text: String
+        + TextContent(text: String)
+        + getRawContent(): String
+        + getNumericValue(): double
+        + getDisplayValue(): String
+        + isEmpty(): boolean
+    }
+
+    class NumericContent {
+        - value: double
+        + NumericContent(value: double)
+        + getRawContent(): String
+        + getNumericValue(): double
+        + getDisplayValue(): String
+    }
+
+    class FormulaContent {
+        - rawFormula: String
+        - expressionTree: ExpressionNode
+        - dependencies: Set<CellCoordinate>
+        - cachedValue: double
+        - cacheValid: boolean
+        + getRawContent(): String
+        + getNumericValue(): double
+        + getDisplayValue(): String
+        + evaluate(): void
+        + invalidate(): void
+        + isCacheValid(): boolean
+    }
+
+    class CellCoordinate <<final>> {
+        - row: int
+        - column: int
+        + {static} parse(reference: String): CellCoordinate
+        + {static} columnToLabel(column: int): String
+        + {static} labelToColumn(label: String): int
+        + getRow(): int
+        + getColumn(): int
+        + getColumnLabel(): String
+    }
+
+    class CellRange <<final>> {
+        - start: CellCoordinate
+        - end: CellCoordinate
+        + {static} parse(rangeText: String): CellRange
+        + contains(coordinate: CellCoordinate): boolean
+        + getCoordinates(): List<CellCoordinate>
+    }
+
+    class Cell {
+        - coordinate: CellCoordinate
+        - content: Content
+        - observers: Set<CellObserver>
+        + getCoordinate(): CellCoordinate
+        + getContent(): Content
+        + getRawContent(): String
+        + getNumericValue(): double
+        + getDisplayValue(): String
+    }
+
+    class ContentFactory {
+        - formulaParser: FormulaParser
+        + createFromInput(rawInput: String): Content
+    }
+
+    class Spreadsheet {
+        - cells: Map<CellCoordinate, Cell>
+        - contentFactory: ContentFactory
+        - dependencyAnalyzer: DependencyGraphAnalyzer
+        + setCellContent(coordinate: CellCoordinate, rawInput: String): void
+        + setCellContent(coordinate: CellCoordinate, content: Content): void
+        + clearCell(coordinate: CellCoordinate): void
+        + replaceAll(rawInputs: Map<CellCoordinate, String>): void
+        + getCell(coordinate: CellCoordinate): Cell
+        + getOriginalContent(coordinate: CellCoordinate): String
+        + getDisplayValue(coordinate: CellCoordinate): String
+        + getNumericValue(coordinate: CellCoordinate): double
+    }
+}
+
+Content <|.. TextContent
+Content <|.. NumericContent
+Content <|.. FormulaContent
+
+Spreadsheet *-- "0..*" Cell : Map<CellCoordinate, Cell>
+Spreadsheet --> ContentFactory : creates content
+Spreadsheet --> CellCoordinate : indexed by
+Cell --> CellCoordinate : coordinate
+Cell *-- "1" Content : content
+CellRange *-- "2" CellCoordinate : start / end
+ContentFactory ..> Content : instantiates
+
+@enduml
