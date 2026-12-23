@@ -4,6 +4,8 @@ An object-oriented spreadsheet application built in **Java 21** and **Maven** wi
 
 ---
 
+**Try one change.** Load [the sample spreadsheet](examples/sample.s2v), then set `C2` to `10`. `A1` recalculates from `3` to `11`, and `C3` from `7` to `15`. [See the walkthrough](DEMO.md#demo-2-automatic-dependency-propagation--recalculation).
+
 ## Project Structure
 
 ```text
@@ -202,11 +204,11 @@ Functions are registered in `FunctionRegistry` using a `Map<String, FunctionOper
 ## UML Class Diagrams
 
 PlantUML sources are provided in `docs/uml/`:
-1. [01-core-domain-model.puml](file:///c:/Users/ketta/Downloads/SpreadsheetProject/docs/uml/01-core-domain-model.puml) — Core domain model
-2. [02-formula-parser-ast.puml](file:///c:/Users/ketta/Downloads/SpreadsheetProject/docs/uml/02-formula-parser-ast.puml) — Formula parser and expression tree
-3. [03-observer-dependencies.puml](file:///c:/Users/ketta/Downloads/SpreadsheetProject/docs/uml/03-observer-dependencies.puml) — Observer pattern and dependency management
-4. [04-functions-and-ranges.puml](file:///c:/Users/ketta/Downloads/SpreadsheetProject/docs/uml/04-functions-and-ranges.puml) — Functions and ranges
-5. [05-storage-and-ui.puml](file:///c:/Users/ketta/Downloads/SpreadsheetProject/docs/uml/05-storage-and-ui.puml) — File storage and user interface
+1. [01-core-domain-model.puml](docs/uml/01-core-domain-model.puml) — Core domain model
+2. [02-formula-parser-ast.puml](docs/uml/02-formula-parser-ast.puml) — Formula parser and expression tree
+3. [03-observer-dependencies.puml](docs/uml/03-observer-dependencies.puml) — Observer pattern and dependency management
+4. [04-functions-and-ranges.puml](docs/uml/04-functions-and-ranges.puml) — Functions and ranges
+5. [05-storage-and-ui.puml](docs/uml/05-storage-and-ui.puml) — File storage and user interface
 
 ---
 
