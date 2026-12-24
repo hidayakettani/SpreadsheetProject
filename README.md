@@ -1,6 +1,6 @@
-# Java 21 Spreadsheet Application
+# CellFlow — Java 21 Spreadsheet
 
-An object-oriented spreadsheet application built in **Java 21** and **Maven** with **JUnit 5**, designed with high cohesion, low coupling, polymorphism, and clear separation between domain logic, formula parsing, dependency tracking, persistence, and user interfaces.
+CellFlow is a Swing desktop spreadsheet application built on an object-oriented spreadsheet engine in **Java 21** and **Maven** with **JUnit 5**, designed with high cohesion, low coupling, polymorphism, and clear separation between domain logic, formula parsing, dependency tracking, persistence, and user interfaces.
 
 ---
 
