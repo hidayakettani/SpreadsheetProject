@@ -6,10 +6,37 @@ CellFlow is a Swing desktop spreadsheet application built on an object-oriented 
 
 **Try one change.** Load [the sample spreadsheet](examples/sample.s2v), then set `C2` to `10`. `A1` recalculates from `3` to `11`, and `C3` from `7` to `15`. [See the walkthrough](DEMO.md#demo-2-automatic-dependency-propagation--recalculation).
 
+## Desktop Quickstart
+
+**Requirements:** JDK 21 and Maven. Open a terminal in the repository root (the folder containing `pom.xml`), then run:
+
+```bash
+mvn clean package
+java -cp target/classes com.spreadsheet.ui.swing.SwingApplication
+```
+
+These commands build and launch CellFlow's desktop interface. The packaged JAR instead starts the console application.
+
+### Try Magic: live dependency propagation
+
+Start with a fresh sheet or save your current work first: **Try Magic** replaces the sheet with a built-in example.
+
+1. Click **Try Magic** in the desktop app.
+2. Change `B2` from `18` to `24` and confirm the edit.
+3. Observe the expected recalculation:
+
+| Cell | Formula | Before | After |
+|---|---|---:|---:|
+| E2 | `=SUMA(B2:D2)` | 60 | 66 |
+| F2 | `=PROMEDIO(B2:D2)` | 20 | 22 |
+| F6 | `=SUMA(E2:E4)` | 204 | 210 |
+
+The dependency chain `B2 → E2 → F6` illustrates how the Observer pattern propagates a single edit through multiple formulas. These expected values follow from the [built-in demo source](src/main/java/com/spreadsheet/ui/swing/SwingSpreadsheetFrame.java); the interactive GUI was not rerun for this walkthrough.
+
 ## Project Structure
 
 ```text
-SpreadsheetProject/
+CellFlow/
 ├── pom.xml
 ├── README.md
 ├── DEMO.md
